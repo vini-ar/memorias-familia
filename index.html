@@ -242,6 +242,21 @@
       border-color: var(--border-hover);
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
     }
+    .card.playing {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(234, 185, 103, 0.25), 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+    .badge-playing {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: rgba(234, 185, 103, 0.95);
+      color: #161006;
+      font-size: 11px;
+      font-weight: 800;
+    }
     .thumb-wrap {
       position: relative;
       aspect-ratio: 4 / 3;
@@ -367,42 +382,30 @@
       font-weight: 600;
     }
 
-    /* Modal Player */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(6, 5, 8, 0.88);
-      backdrop-filter: blur(8px);
-      z-index: 1000;
+    /* Inline Cinema Player (sem modal fixo, sem backdrop-filter e sem overflow:hidden no vídeo) */
+    .player-stage {
       display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      overflow-y: auto;
+      margin: 0 auto 28px;
+      max-width: 960px;
+      scroll-margin-top: 14px;
+      overflow: visible;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 900px;
-      background: #17131a;
-      border: 1px solid rgba(234, 185, 103, 0.28);
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
-      margin: auto;
-    }
-    .modal-header {
+    .player-stage.open { display: block; }
+    .stage-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       padding: 14px 18px;
+      background: #17131a;
+      border: 1px solid rgba(234, 185, 103, 0.30);
       border-bottom: 1px solid var(--border);
+      border-radius: 16px 16px 0 0;
     }
-    .modal-title-wrap { min-width: 0; }
-    .modal-eyebrow { font-size: 12px; color: var(--gold); font-weight: 600; }
-    .modal-title {
-      font-size: clamp(16px, 2.5vw, 20px);
+    .stage-title-wrap { min-width: 0; }
+    .stage-eyebrow { font-size: 12px; color: var(--gold); font-weight: 600; }
+    .stage-title {
+      font-size: clamp(16px, 2.5vw, 21px);
       font-weight: 700;
       color: #fff;
       white-space: nowrap;
@@ -411,39 +414,51 @@
     }
     .close-btn {
       flex: 0 0 auto;
-      width: 36px;
+      padding: 0 12px;
       height: 36px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: rgba(255,255,255,0.06);
       color: #fff;
-      font-size: 18px;
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
     .close-btn:hover { background: rgba(255,255,255,0.14); }
     .player-frame-wrap {
-      position: relative;
       width: 100%;
-      aspect-ratio: 16 / 10;
-      max-height: 62vh;
+      height: 520px;
+      max-height: 70vh;
+      min-height: 260px;
       background: #000;
+      border-left: 1px solid rgba(234, 185, 103, 0.30);
+      border-right: 1px solid rgba(234, 185, 103, 0.30);
+      overflow: visible;
     }
     .player-frame-wrap iframe {
-      position: absolute;
-      inset: 0;
+      display: block;
       width: 100%;
       height: 100%;
       border: 0;
+      background: #000;
     }
-    .modal-body {
+    .stage-body {
       padding: 16px 18px 18px;
+      background: #17131a;
+      border: 1px solid rgba(234, 185, 103, 0.30);
+      border-top: 1px solid var(--border);
+      border-radius: 0 0 16px 16px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48);
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
-    .modal-desc { font-size: 14px; color: #ddd3c5; }
-    .modal-tip { font-size: 12px; color: var(--muted); }
-    .modal-actions {
+    .stage-desc { font-size: 14px; color: #ddd3c5; }
+    .stage-tip { font-size: 12px; color: var(--muted); }
+    .stage-actions {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
@@ -466,11 +481,15 @@
       border-top: 1px solid var(--border);
     }
     footer a { color: var(--gold); text-decoration: none; }
-    @media (max-width: 560px) {
+    @media (max-width: 640px) {
       .hero { padding: 30px 14px 24px; }
       .grid { grid-template-columns: 1fr; gap: 14px; }
-      .player-frame-wrap { aspect-ratio: 4 / 3; }
-      .modal-actions { flex-direction: column; align-items: stretch; }
+      .player-frame-wrap {
+        height: 68vw;
+        min-height: 240px;
+        max-height: 440px;
+      }
+      .stage-actions { flex-direction: column; align-items: stretch; }
       .nav-group, .util-group { justify-content: stretch; }
       .nav-group .btn, .util-group .btn { flex: 1; }
     }
@@ -496,6 +515,32 @@
   </header>
 
   <main class="container">
+    <section class="player-stage" id="playerStage" aria-label="Player de vídeo">
+      <div class="stage-header">
+        <div class="stage-title-wrap">
+          <div class="stage-eyebrow" id="mMeta"></div>
+          <div class="stage-title" id="mTitle"></div>
+        </div>
+        <button class="close-btn" id="closePlayer" aria-label="Fechar player">✕ Fechar</button>
+      </div>
+      <div class="player-frame-wrap" id="playerFrameWrap"></div>
+      <div class="stage-body">
+        <div class="stage-desc" id="mDesc"></div>
+        <div class="stage-tip">💡 Dica: você pode assistir aqui mesmo ou tocar em tela cheia no canto do vídeo. Se preferir abrir no app do Google Drive, toque em "Abrir no Drive".</div>
+        <div class="stage-actions">
+          <div class="nav-group">
+            <button class="btn btn-ghost btn-sm" id="prevBtn">⏮ Anterior</button>
+            <button class="btn btn-primary btn-sm" id="nextBtn">Próximo ⏭</button>
+          </div>
+          <div class="util-group">
+            <a class="btn btn-wa btn-sm" id="mWaBtn" target="_blank" rel="noopener">💬 Enviar clipe</a>
+            <a class="btn btn-ghost btn-sm" id="mDriveBtn" target="_blank" rel="noopener">↗ Abrir no Drive</a>
+            <a class="btn btn-ghost btn-sm" id="mDlBtn" target="_blank" rel="noopener">⬇ Baixar</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <div class="controls">
       <div class="tabs" id="tabs"></div>
       <div class="search-row">
@@ -508,36 +553,6 @@
     </div>
     <section class="grid" id="grid"></section>
   </main>
-
-  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
-    <div class="modal">
-      <div class="modal-header">
-        <div class="modal-title-wrap">
-          <div class="modal-eyebrow" id="mMeta"></div>
-          <div class="modal-title" id="mTitle"></div>
-        </div>
-        <button class="close-btn" id="closeModal" aria-label="Fechar">✕</button>
-      </div>
-      <div class="player-frame-wrap">
-        <iframe id="mFrame" allow="autoplay; fullscreen" allowfullscreen></iframe>
-      </div>
-      <div class="modal-body">
-        <div class="modal-desc" id="mDesc"></div>
-        <div class="modal-tip">💡 Dica: toque no ícone de tela cheia (canto inferior direito do vídeo) para assistir na horizontal.</div>
-        <div class="modal-actions">
-          <div class="nav-group">
-            <button class="btn btn-ghost btn-sm" id="prevBtn">⏮ Anterior</button>
-            <button class="btn btn-primary btn-sm" id="nextBtn">Próximo ⏭</button>
-          </div>
-          <div class="util-group">
-            <a class="btn btn-wa btn-sm" id="mWaBtn" target="_blank" rel="noopener">💬 Enviar clipe</a>
-            <a class="btn btn-ghost btn-sm" id="mDriveBtn" target="_blank" rel="noopener">↗ Abrir no Drive</a>
-            <a class="btn btn-ghost btn-sm" id="mDlBtn" target="_blank" rel="noopener">⬇ Baixar</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <footer>
     Acervo privado da família • Hospedado com carinho via Google Drive •
@@ -743,8 +758,8 @@
     const gridEl = document.getElementById("grid");
     const countEl = document.getElementById("countLabel");
     const searchEl = document.getElementById("searchInput");
-    const backdropEl = document.getElementById("modalBackdrop");
-    const mFrame = document.getElementById("mFrame");
+    const stageEl = document.getElementById("playerStage");
+    const frameWrapEl = document.getElementById("playerFrameWrap");
     const mMeta = document.getElementById("mMeta");
     const mTitle = document.getElementById("mTitle");
     const mDesc = document.getElementById("mDesc");
@@ -785,15 +800,19 @@
       gridEl.innerHTML = "";
       list.forEach(clip => {
         const globalIdx = CLIPS.indexOf(clip);
+        const isPlaying = globalIdx === currentIdx;
         const card = document.createElement("article");
-        card.className = "card";
+        card.className = "card" + (isPlaying ? " playing" : "");
         card.onclick = () => openClip(globalIdx);
+        const statusBadge = isPlaying
+          ? '<span class="badge-playing">▶ Tocando</span>'
+          : (watched.has(clip.num) ? '<span class="badge-watched">✓ Assistido</span>' : '');
         card.innerHTML = `
           <div class="thumb-wrap">
             <img src="thumbs/${clip.num}.jpg" alt="${clip.title}" loading="lazy">
             <div class="thumb-grad"></div>
             <span class="badge-num">#${clip.num}</span>
-            ${watched.has(clip.num) ? '<span class="badge-watched">✓ Assistido</span>' : ''}
+            ${statusBadge}
             <span class="badge-date">${clip.date}</span>
             <span class="badge-dur">${clip.duration}</span>
             <div class="play-fab">▶</div>
@@ -821,7 +840,21 @@
       mMeta.textContent = `Clipe #${clip.num} • ${clip.date} • ${clip.duration} • ${clip.size}`;
       mTitle.textContent = clip.title;
       mDesc.textContent = clip.desc;
-      mFrame.src = `https://drive.google.com/file/d/${clip.driveId}/preview`;
+
+      stageEl.classList.add("open");
+
+      // Recria o iframe limpo no fluxo normal da página para evitar tela preta fora da tela cheia
+      frameWrapEl.innerHTML = "";
+      const iframe = document.createElement("iframe");
+      iframe.src = `https://drive.google.com/file/d/${clip.driveId}/preview`;
+      iframe.title = clip.title;
+      iframe.setAttribute("allow", "autoplay; fullscreen; picture-in-picture; encrypted-media");
+      iframe.setAttribute("allowfullscreen", "");
+      iframe.setAttribute("webkitallowfullscreen", "");
+      iframe.setAttribute("mozallowfullscreen", "");
+      iframe.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
+      frameWrapEl.appendChild(iframe);
+
       const clipUrl = `${baseUrl}#clip=${clip.num}`;
       mWaBtn.href = "https://wa.me/?text=" + encodeURIComponent(`Assiste esse vídeo de família: "${clip.title}" (${clip.date})\n${clipUrl}`);
       mDriveBtn.href = `https://drive.google.com/file/d/${clip.driveId}/view`;
@@ -832,24 +865,26 @@
       prevBtn.onclick = () => openClip(idx - 1);
       nextBtn.onclick = () => openClip(idx + 1);
 
-      backdropEl.classList.add("open");
-      document.body.style.overflow = "hidden";
       history.replaceState(null, "", `#clip=${clip.num}`);
+      renderGrid();
+      requestAnimationFrame(() => {
+        stageEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+
+    function closePlayer() {
+      stageEl.classList.remove("open");
+      frameWrapEl.innerHTML = "";
+      currentIdx = -1;
+      history.replaceState(null, "", window.location.pathname + window.location.search);
       renderGrid();
     }
 
-    function closeModal() {
-      backdropEl.classList.remove("open");
-      mFrame.src = "";
-      document.body.style.overflow = "";
-      history.replaceState(null, "", window.location.pathname + window.location.search);
-    }
-
-    document.getElementById("closeModal").onclick = closeModal;
-    backdropEl.onclick = (e) => { if (e.target === backdropEl) closeModal(); };
+    document.getElementById("closePlayer").onclick = closePlayer;
     document.addEventListener("keydown", (e) => {
-      if (!backdropEl.classList.contains("open")) return;
-      if (e.key === "Escape") closeModal();
+      if (!stageEl.classList.contains("open")) return;
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+      if (e.key === "Escape") closePlayer();
       if (e.key === "ArrowLeft" && currentIdx > 0) openClip(currentIdx - 1);
       if (e.key === "ArrowRight" && currentIdx < CLIPS.length - 1) openClip(currentIdx + 1);
     });
